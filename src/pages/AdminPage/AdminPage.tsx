@@ -48,6 +48,7 @@ import {
 import { DeviceDetails } from './DeviceDetails';
 import { createSaveQueue } from './saveQueue';
 import deleteIcon from '../../assets/admin/delete.svg';
+import { useBackgroundSeed } from '../../styles/backgroundSeed';
 
 type Dialog =
   | { kind: 'addUser' }
@@ -149,6 +150,10 @@ const AdminPage = (props: { auth: Auth; storage: FirebaseStorage }) => {
   const deviceList = devices.kind === 'ready' ? devices.value : [];
   const device = deviceList.find((b) => b.id === deviceId);
   const savedField = device?.fields[fieldIndex];
+
+  // Each device has its own arrangement of the background, as on the client
+  // page.
+  useBackgroundSeed(device?.name);
 
   // The latest devices, for saves that run after other saves (see updateDevice).
   const devicesRef = useRef<Device[]>([]);

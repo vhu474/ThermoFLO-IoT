@@ -38,6 +38,11 @@
  */
 
 import settings from './background.json';
+import {
+  SEED_CHANGE_EVENT,
+  getBackgroundSeed,
+  seededSettings,
+} from './backgroundSeed';
 import { hexToOklab } from './oklab';
 
 export type BackgroundSettings = {
@@ -204,9 +209,10 @@ const compile = (gl: WebGL2RenderingContext, type: number, source: string) => {
   return shader;
 };
 
-/** Sets up WebGL on the canvas and returns a function that draws the
- *  background at the canvas's current size, or throws if it can't. */
-const setUp = (canvas: HTMLCanvasElement, s: BackgroundSettings) => {
+/** Sets up WebGL on the canvas, or throws if it can't. Returns `draw`, which
+ *  draws the background at the canvas's current size, and `apply`, which
+ *  switches to other settings (for the next draw). */
+const setUp = (canvas: HTMLCanvasElement, initial: BackgroundSettings) => {
   const gl = canvas.getContext('webgl2', {
     alpha: false,
     antialias: false,
@@ -240,30 +246,35 @@ const setUp = (canvas: HTMLCanvasElement, s: BackgroundSettings) => {
   gl.vertexAttribPointer(corner, 2, gl.FLOAT, false, 0, 0);
 
   const at = (name: string) => gl.getUniformLocation(program, name);
-  const blobs = s.blobs.slice(0, MAX_BLOBS);
-  gl.uniform1f(at('uAspect'), s.frameAspect);
-  gl.uniform3fv(at('uBase'), hexToOklab(s.base));
-  gl.uniform1i(at('uBlobCount'), blobs.length);
-  gl.uniform2fv(
-    at('uBlobCentre'),
-    blobs.flatMap((b) => [b.x, b.y])
-  );
-  gl.uniform3fv(
-    at('uBlobColour'),
-    blobs.flatMap((b) => hexToOklab(b.color))
-  );
-  gl.uniform1f(at('uBlobSize'), s.blobSize);
-  gl.uniform1f(at('uSoftness'), s.softness);
-  gl.uniform1f(at('uWarp'), s.warp);
-  gl.uniform1f(at('uWarpScale'), s.warpScale);
-  gl.uniform1f(at('uSeed'), s.seed);
-  gl.uniform1f(at('uVignette'), s.vignette);
+  let s = initial;
+  const apply = (next: BackgroundSettings) => {
+    s = next;
+    const blobs = s.blobs.slice(0, MAX_BLOBS);
+    gl.uniform1f(at('uAspect'), s.frameAspect);
+    gl.uniform3fv(at('uBase'), hexToOklab(s.base));
+    gl.uniform1i(at('uBlobCount'), blobs.length);
+    gl.uniform2fv(
+      at('uBlobCentre'),
+      blobs.flatMap((b) => [b.x, b.y])
+    );
+    gl.uniform3fv(
+      at('uBlobColour'),
+      blobs.flatMap((b) => hexToOklab(b.color))
+    );
+    gl.uniform1f(at('uBlobSize'), s.blobSize);
+    gl.uniform1f(at('uSoftness'), s.softness);
+    gl.uniform1f(at('uWarp'), s.warp);
+    gl.uniform1f(at('uWarpScale'), s.warpScale);
+    gl.uniform1f(at('uSeed'), s.seed);
+    gl.uniform1f(at('uVignette'), s.vignette);
+  };
+  apply(initial);
   const cropOffset = at('uCropOffset');
   const cropSize = at('uCropSize');
   const framePixels = at('uFramePixels');
   const maxSize = gl.getParameter(gl.MAX_TEXTURE_SIZE) as number;
 
-  return () => {
+  const draw = () => {
     const ratio = window.devicePixelRatio || 1;
     const width = Math.min(Math.round(canvas.clientWidth * ratio), maxSize);
     const height = Math.min(Math.round(canvas.clientHeight * ratio), maxSize);
@@ -284,7 +295,13 @@ const setUp = (canvas: HTMLCanvasElement, s: BackgroundSettings) => {
     gl.uniform2f(framePixels, width / crop[0], height / crop[1]);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
+
+  return { draw, apply };
 };
+
+/** background.json, rearranged for the current seed (the open device). */
+const currentSettings = () =>
+  seededSettings(settings as BackgroundSettings, getBackgroundSeed());
 
 const mount = () => {
   const canvas = document.createElement('canvas');
@@ -295,15 +312,15 @@ const mount = () => {
 
   const build = () => {
     try {
-      return setUp(canvas, settings as BackgroundSettings);
+      return setUp(canvas, currentSettings());
     } catch (error) {
       console.warn('Background drawn with CSS instead:', error);
       return null;
     }
   };
 
-  let draw = build();
-  if (!draw) {
+  let renderer = build();
+  if (!renderer) {
     canvas.remove(); // body.css's gradient shows instead
     return;
   }
@@ -312,16 +329,22 @@ const mount = () => {
   let frame = 0;
   const redraw = () => {
     cancelAnimationFrame(frame);
-    frame = requestAnimationFrame(() => draw?.());
+    frame = requestAnimationFrame(() => renderer?.draw());
   };
   new ResizeObserver(redraw).observe(canvas);
+
+  // A different device opened (or none): same colours, new arrangement.
+  window.addEventListener(SEED_CHANGE_EVENT, () => {
+    renderer?.apply(currentSettings());
+    redraw();
+  });
 
   // If the GPU drops the context (a driver reset, say), set up again.
   canvas.addEventListener('webglcontextlost', (event) =>
     event.preventDefault()
   );
   canvas.addEventListener('webglcontextrestored', () => {
-    draw = build();
+    renderer = build();
     redraw();
   });
 };

@@ -22,6 +22,7 @@ import {
   isStaffEmail,
   loadDevices,
 } from '../../storage/devices';
+import { useBackgroundSeed } from '../../styles/backgroundSeed';
 import FieldPlot from './FieldPlot';
 
 type Status =
@@ -78,6 +79,9 @@ const DevicesPage = (props: { auth: Auth; storage: FirebaseStorage }) => {
   const field =
     device?.fields.find((f) => f.label === params.get('field')) ??
     device?.fields[0];
+
+  // Each device has its own arrangement of the background.
+  useBackgroundSeed(device?.name);
 
   // Settings changes replace the URL rather than adding to the history.
   const changeParams = (next: URLSearchParams) =>
