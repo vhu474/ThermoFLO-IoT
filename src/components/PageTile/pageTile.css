@@ -85,13 +85,18 @@
   text-overflow: ellipsis;
 }
 
-/* Colours and hover come from the shared .button class. */
+/* Black, unlike the other buttons; text and hover come from the shared
+   .button class. */
 .signOutButton {
   margin-left: auto;
   width: calc(200 * var(--u));
   height: calc(70 * var(--u));
   border-radius: calc(10 * var(--u));
   font-size: calc(25 * var(--u));
+}
+
+.button.signOutButton:not(:hover) {
+  background-color: #000000;
 }
 
 /* ---------- Tab columns ---------- */
