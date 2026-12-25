@@ -101,6 +101,7 @@ their free usage limits.
 - A chart of the selected field for one day, refreshed every minute while it's today. Step to
   the day before or after, or pick a date.
 - A list of the day's measurements, newest first.
+- The background changes with the selected device, so similar devices are hard to confuse.
 
 **The chart**
 
