@@ -2,7 +2,7 @@
    with the client page (src/components/PageTile/pageTile.css).
 
    The 700 x 850 main panel: the field tabs (150 wide, on the
-   see-through panel) beside a black 550-wide editor holding
+   #222 panel) beside a black 550-wide editor holding
    - the device's name, with Delete Device beside it,
    - the selected field's settings (each saved as you leave its box),
    - Delete Field along the bottom. */
@@ -17,7 +17,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: rgba(17, 17, 17, 0.6);
+  background-color: #222222;
   border-bottom-right-radius: calc(10 * var(--u));
 }
 

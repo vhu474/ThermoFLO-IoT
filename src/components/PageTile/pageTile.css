@@ -52,7 +52,7 @@
   align-items: center;
   gap: calc(30 * var(--u));
   padding: 0 calc(40 * var(--u)) 0 calc(30 * var(--u));
-  background-color: rgba(17, 17, 17, 0.6);
+  background-color: #222222;
   border-radius: calc(10 * var(--u)) calc(10 * var(--u)) 0 0;
 }
 
@@ -109,12 +109,12 @@
 
 /* First column, with the tile's bottom-left corner. */
 .tabColumnFirst {
-  background-color: rgba(17, 17, 17, 0.6);
+  background-color: #222222;
   border-bottom-left-radius: calc(10 * var(--u));
 }
 
 .tabColumnSecond {
-  background-color: rgba(17, 17, 17, 0.8);
+  background-color: #222222;
 }
 
 /* 150 x 100 tabs: black when selected, transparent otherwise. */

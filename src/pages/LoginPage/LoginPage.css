@@ -201,7 +201,7 @@
 /* ---------- Bottom card: dashboard preview ---------- */
 
 .loginBottom {
-  background-color: rgba(17, 17, 17, 0.6);
+  background-color: #222222;
   border-radius: 0 0 calc(10 * var(--u)) calc(10 * var(--u));
 }
 
