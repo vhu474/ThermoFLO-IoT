@@ -21,7 +21,11 @@
        @media (max-width: 857px), (max-height: 652px)
 
    In the tile, small text never goes below --min-text, so short laptop
-   screens stay readable. */
+   screens stay readable.
+
+   The header, tab columns and main panel share --tile-bg: see-through #222
+   in the tile, solid #222 in the compact layout, where the background
+   showing through made the tab highlights hard to tell apart. */
 
 :root {
   /* The smallest text on the signed-in pages: 11px at the default font size. */
@@ -33,6 +37,7 @@
 
 .pageTile {
   --u: min(70vw / 1000, 92vh / 1000);
+  --tile-bg: rgba(34, 34, 34, 0.6);
   width: calc(1000 * var(--u));
   height: calc(1000 * var(--u));
   /* Centred in the page, even when the page scrolls (body.css). */
@@ -52,7 +57,7 @@
   align-items: center;
   gap: calc(30 * var(--u));
   padding: 0 calc(40 * var(--u)) 0 calc(30 * var(--u));
-  background-color: #222222;
+  background-color: var(--tile-bg);
   border-radius: calc(10 * var(--u)) calc(10 * var(--u)) 0 0;
 }
 
@@ -85,8 +90,8 @@
   text-overflow: ellipsis;
 }
 
-/* Black, unlike the other buttons; text and hover come from the shared
-   .button class. */
+/* Black, hovering to #111, unlike the other buttons (their #222 hover is
+   the header's colour). Text comes from the shared .button class. */
 .signOutButton {
   margin-left: auto;
   width: calc(200 * var(--u));
@@ -95,8 +100,12 @@
   font-size: calc(25 * var(--u));
 }
 
-.button.signOutButton:not(:hover) {
+.button.signOutButton {
   background-color: #000000;
+}
+
+.button.signOutButton:hover {
+  background-color: #111111;
 }
 
 /* ---------- Tab columns ---------- */
@@ -114,12 +123,12 @@
 
 /* First column, with the tile's bottom-left corner. */
 .tabColumnFirst {
-  background-color: #222222;
+  background-color: var(--tile-bg);
   border-bottom-left-radius: calc(10 * var(--u));
 }
 
 .tabColumnSecond {
-  background-color: #222222;
+  background-color: var(--tile-bg);
 }
 
 /* 150 x 100 tabs: black when selected, transparent otherwise. */
@@ -287,6 +296,7 @@
 @media (max-width: 857px), (max-height: 652px) {
   .pageTile {
     --u: var(--compact-u);
+    --tile-bg: #222222;
     width: 100%;
     max-width: calc(760 * var(--u));
     height: auto;
