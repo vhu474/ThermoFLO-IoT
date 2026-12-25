@@ -119,19 +119,21 @@ Drawn with a custom SVG layer rather than a charting library. It supports:
 **Admin page (`/admin`, staff only)**
 
 - Every customer and their devices. Add users, add and rename devices, and add,
-  edit and delete fields.
+  edit and delete fields. ADD DEVICE asks for a name, and ADD FIELD opens a pop-up asking
+  for the field's IoT GURU URL, name and units.
 - Edits save when you leave a box or press Enter; Escape undoes. Invalid values (a bad IoT
   GURU URL, a duplicate field name, …) are explained instead of saved.
 - Saves run one at a time, so quick edits in a row can't overwrite each other.
 
-**Every screen size**
+**Desktop and phone layouts**
 
-- Large windows show the design's 1000 × 1000 tile, scaled to fit, with no text under 11 px.
-- Phones, small windows and zoomed-in pages switch to a single scrolling column sized in
-  `rem`, so text follows browser zoom and the reader's font-size setting. The columns of
-  tabs (devices, fields, users) become rows. The switch happens below 857 × 652, where the
-  tile's text would drop under about 11 px (see `src/components/PageTile/pageTile.css`).
-- The chart sizes its own labels for the screen (see "The chart" above).
+- **Desktop (landscape):** large windows show the design's 1000 × 1000 tile, scaled to fit,
+  with no text under 11 px.
+- **Phone:** phones, small windows and zoomed-in pages switch to a single scrolling column
+  sized in `rem`, so text follows browser zoom and the reader's font-size setting. The phone
+  layout has its own styling and colours, different from the landscape layout.
+- The switch happens below 857 × 652, where the tile's text would drop under about 11 px
+  (see `src/components/PageTile/pageTile.css`).
 
 Old addresses (`/FilesPage`, `/AdminPage`) redirect to the new ones, keeping any chart
 settings in the link.
