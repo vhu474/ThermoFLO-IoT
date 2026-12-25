@@ -90,8 +90,8 @@
   text-overflow: ellipsis;
 }
 
-/* Black, hovering to #111, unlike the other buttons (their #222 hover is
-   the header's colour). Text comes from the shared .button class. */
+/* Black, unlike the other buttons; text and hover (#222, like SIGN IN)
+   come from the shared .button class. */
 .signOutButton {
   margin-left: auto;
   width: calc(200 * var(--u));
@@ -100,12 +100,8 @@
   font-size: calc(25 * var(--u));
 }
 
-.button.signOutButton {
+.button.signOutButton:not(:hover) {
   background-color: #000000;
-}
-
-.button.signOutButton:hover {
-  background-color: #111111;
 }
 
 /* ---------- Tab columns ---------- */
