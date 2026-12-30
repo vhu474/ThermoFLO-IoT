@@ -82,6 +82,26 @@ describe('chartText', () => {
   });
 });
 
+it('marks only the newest reading when dots would crowd each other', () => {
+  const start = new Date(2026, 10, 30).getTime();
+  const { container } = render(
+    <PlotChart
+      day={{ start, end: start + 24 * 60 * MINUTE }}
+      readings={at(...Array(301).keys()).map((r) => ({
+        ...r,
+        time: start + r.time,
+      }))}
+      settings={DEFAULT_SETTINGS}
+      offset={0}
+      onOffsetChange={() => undefined}
+    />
+  );
+  const dots = container.querySelectorAll('circle');
+  expect(dots).toHaveLength(1);
+  // 5 hours in, at 200 an hour from 52.
+  expect(Number(dots[0].getAttribute('cx'))).toBe(1052);
+});
+
 describe('chartSize', () => {
   it('is the design’s 700 wide at its own proportions', () => {
     expect(chartSize({ width: 350, height: 185 })).toEqual({

@@ -412,6 +412,11 @@
    the chart fills it. PlotChart.tsx fits the chart to its box. */
 
 @media (orientation: landscape) and (min-width: 857.02px) and (min-height: 652.02px) {
+  /* The column fits the names, so they don't need Figma's wide padding. */
+  .deviceTab {
+    padding: 0 calc(25 * var(--u));
+  }
+
   .plotChartBox {
     /* The hours half as far apart, so more of the day fits: over 13 hours on
        a 16:9 screen. PlotChart.tsx reads this. */

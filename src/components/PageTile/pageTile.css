@@ -371,8 +371,8 @@
    The tile spreads across the screen. Its height is still 92% of the
    window's, leaving 4% above and below, and the margins on the left and right
    are twice that: 8% of the window's height each. The tab columns keep the
-   design's width, so the main panel gets all the extra space; text, buttons
-   and heights keep their size. */
+   design's 150 and the main panel gets the rest. Text, buttons and heights
+   keep their size. */
 
 @media (orientation: landscape) and (min-width: 857.02px) and (min-height: 652.02px) {
   .pageTile {
@@ -380,8 +380,21 @@
     width: calc(100vw - 16vh);
   }
 
-  /* However long the text in them. */
-  .pageTile > * {
+  /* However long the text in it. */
+  .pageTile > main {
     min-width: 0;
+  }
+}
+
+/* With room to spare (3:2 and up), a tab column is as wide as its longest
+   name, up to 260, so names stay on one line. */
+@media (min-aspect-ratio: 3 / 2) and (min-width: 857.02px) and (min-height: 652.02px) {
+  .pageTile {
+    --tab-column: fit-content(calc(260 * var(--u)));
+    grid-template-columns: var(--tab-column) var(--tab-column) 1fr;
+  }
+
+  .tabColumn {
+    min-width: calc(150 * var(--u));
   }
 }

@@ -55,7 +55,8 @@ const VIEW_BOX = { x: 0, y: 70, width: 700, height: 370 };
 
 const HOUR = 3600 * 1000;
 const TICK = HOUR / 2;
-/** Dots on each reading until they'd crowd each other. */
+/** Dots on each reading until they'd crowd each other; then only on the
+ *  newest. */
 const MAX_DOTS = 300;
 /** The line breaks where readings are missing for longer than this, or
  *  three times the usual time between readings, whichever is longer. */
@@ -486,6 +487,20 @@ const PlotChart = (props: {
         );
       })}
 
+      {/* With the hours close together the window rarely starts or ends on a
+          line, so its sides are drawn. */}
+      {timeScale < 1 &&
+        [PLOT_LEFT, plotRight].map((side) => (
+          <line
+            key={side}
+            className="plotGridLine"
+            x1={side}
+            x2={side}
+            y1={PLOT_TOP}
+            y2={plotBottom}
+          />
+        ))}
+
       {/* Each half hour: a line in the window and its time below. */}
       {ticks.map((time) => {
         const { clock, period } = showTime(time);
@@ -534,16 +549,18 @@ const PlotChart = (props: {
             strokeWidth={settings.width}
             vectorEffect="non-scaling-stroke"
           />
-          {points.length <= MAX_DOTS &&
-            points.map(([px, py], i) => (
-              <circle
-                key={readings[i].time}
-                cx={px}
-                cy={py}
-                r={dotRadius}
-                fill={settings.color}
-              />
-            ))}
+          {points.map(
+            ([px, py], i) =>
+              (points.length <= MAX_DOTS || i === points.length - 1) && (
+                <circle
+                  key={readings[i].time}
+                  cx={px}
+                  cy={py}
+                  r={dotRadius}
+                  fill={settings.color}
+                />
+              )
+          )}
         </g>
       )}
 

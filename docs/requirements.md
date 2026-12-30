@@ -91,7 +91,7 @@ Enforced by `storage.rules`, on Google's servers:
 
 All pages are designed as a 1000 × 1000 tile. On landscape screens the tile fills the
 window, with left and right margins twice the height of the margins above
-and below; the tab columns and text keep their size, and the chart gets the rest. The signed-in pages have a header showing the user's photo,
+and below; the tab columns fit their names, text keeps its size, and the chart gets the rest. The signed-in pages have a header showing the user's photo,
 role and name, and SIGN OUT. On phones and small or zoomed windows (below
 857 × 652, where the tile's text would fall under about 11 px) the pages become one
 scrolling column instead, with text that follows browser zoom; the login page stacks the
