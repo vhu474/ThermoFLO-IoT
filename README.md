@@ -98,7 +98,8 @@ their free usage limits.
 **Client page (`/devices`)**
 
 - The customer's devices, and a tab for each device's sensor fields.
-- A chart of the selected field for one day, refreshed every minute while it's today. Step to
+- A chart of the selected field for one day. While it's today, new values appear in the chart
+  and the list by themselves, usually within about 5 seconds of reaching IoT GURU. Step to
   the day before or after, or pick a date.
 - A list of the day's measurements, newest first.
 - The background changes with the selected device, so similar devices are hard to confuse.
@@ -164,6 +165,11 @@ Browser ──sign in──▶ Firebase Auth
 - **Measurements come straight from IoT GURU's raw-values API.** A local day spans up to two
   UTC days, so both are fetched, merged and trimmed to the day in the browser's time zone
   ([`src/iotguru/measurements.ts`](src/iotguru/measurements.ts)).
+- **New values are polled for.** While today is open and on screen, the browser asks IoT GURU
+  again 5 seconds after each answer, for the current UTC day only. It stops while the page is
+  hidden and slows to once a minute if IoT GURU fails. IoT GURU's push channel (MQTT) needs an
+  account password or device key, which can't go in a public web page
+  ([`useReadings.ts`](src/pages/DevicesPage/useReadings.ts)).
 
 ---
 

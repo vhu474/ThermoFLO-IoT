@@ -19,7 +19,8 @@ export type Reading = {
 };
 
 const API = 'https://api.iotguru.cloud';
-const DAY = 24 * 3600 * 1000;
+/** A UTC day, in milliseconds. */
+export const DAY = 24 * 3600 * 1000;
 
 /** The node id and field name in https://iotguru.cloud/field/{node}/{field}. */
 export const parseFieldUrl = (url: string) => {
@@ -69,7 +70,9 @@ export const loadReadings = async (
     epochsBetween(range.start, range.end).map(async (epoch) => {
       const response = await fetch(
         `${API}/measurement/loadByEpoch/${epoch}/${node}/${field}`,
-        { signal }
+        // Always check with IoT GURU: a copy the browser kept would hide the
+        // newest readings.
+        { signal, cache: 'no-cache' }
       );
       if (!response.ok) {
         throw new Error(
