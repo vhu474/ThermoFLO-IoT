@@ -370,17 +370,17 @@
 /* ---------- Landscape screens ----------
    The tile spreads across the screen. Its height is still 92% of the
    window's, leaving 4% above and below, and the margins on the left and right
-   are twice that: 8% of the window's height each. The columns keep the
-   design's proportions; text, buttons and heights keep their size. */
+   are twice that: 8% of the window's height each. The tab columns keep the
+   design's width, so the main panel gets all the extra space; text, buttons
+   and heights keep their size. */
 
 @media (orientation: landscape) and (min-width: 857.02px) and (min-height: 652.02px) {
   .pageTile {
     --u: calc(92vh / 1000);
     width: calc(100vw - 16vh);
-    grid-template-columns: 15fr 15fr 70fr;
   }
 
-  /* The columns share the width, however long the text in them. */
+  /* However long the text in them. */
   .pageTile > * {
     min-width: 0;
   }

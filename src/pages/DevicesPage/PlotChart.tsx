@@ -5,9 +5,11 @@
 //
 // It's drawn in the main panel's own design units (the SVG's viewBox), so it
 // scales with the tile like everything else. On landscape screens the panel is
-// wider than the design's 700: the 3 hours then spread over the extra width
-// (`stretch`), while text, lines and heights keep their size. In those units,
-// at the design's width:
+// wider than the design's 700 and the chart may be taller than its 370
+// (--chart-height in DevicesPage.css): the values then spread over the extra
+// height, and the window shows more of the day, with the hours closer together
+// (--chart-time-scale). Text and lines keep their size. In those units, at the
+// design's size:
 // - the grid lines run from x 22 to 652, at y 100 (the top) to 400 (the
 //   bottom), with their values in the 22-52 strip on the left;
 // - the window of time runs from x 52 to 652, with a line every half hour
@@ -43,8 +45,8 @@ const VALUE_X = (GRID_LEFT + PLOT_LEFT) / 2;
 const CAP_HALF = 5;
 /** A value's label is centred 7 above its line. */
 const VALUE_BASELINE = -7 + CAP_HALF;
-/** Times are centred at y 415.5. */
-const TIME_BASELINE = 415.5 + CAP_HALF;
+/** Times are centred 15.5 below the plot. */
+const TIME_DROP = 15.5 + CAP_HALF;
 /** The gap between a number and its unit or AM/PM. */
 const UNIT_GAP = 1;
 // The SVG covers the panel's full width, from just above the top value to
@@ -91,13 +93,14 @@ export const labelWidth = (text: string, small: string, size: number) =>
 
 /**
  * Text sizes and label spacing for a chart drawn at `scale` screen pixels per
- * design unit, with `gridLines` horizontal lines and the half hours
- * `tickWidth` apart.
+ * design unit, with `gridLines` horizontal lines down to `plotBottom` and
+ * the half hours `tickWidth` apart.
  */
 export const chartText = (
   scale: number,
   gridLines: number,
-  tickWidth = TICK_WIDTH
+  tickWidth = TICK_WIDTH,
+  plotBottom = PLOT_BOTTOM
 ) => {
   const size = Math.max(LABEL_SIZE, MIN_TEXT_PX / scale);
   // A time label is about as wide as "12:30PM". Label every few half hours,
@@ -107,7 +110,7 @@ export const chartText = (
     TIME_LABEL_STEPS.find((n) => n * tickWidth >= timeWidth) ??
     TIME_LABEL_STEPS[TIME_LABEL_STEPS.length - 1];
   // Value labels sit above their lines, so each needs its own height of room.
-  const lineGap = (PLOT_BOTTOM - PLOT_TOP) / Math.max(1, gridLines - 1);
+  const lineGap = (plotBottom - PLOT_TOP) / Math.max(1, gridLines - 1);
   const valueEvery = Math.max(1, Math.ceil(size / lineGap));
   return {
     size,
@@ -115,7 +118,7 @@ export const chartText = (
     timeEvery,
     valueEvery,
     /** Times sit just under the plot, lower as they grow. */
-    timeBaseline: Math.max(TIME_BASELINE, PLOT_BOTTOM + 6 + CAP_EM * size),
+    timeBaseline: plotBottom + Math.max(TIME_DROP, 6 + CAP_EM * size),
     message: Math.max(MESSAGE_SIZE, MIN_TEXT_PX / scale),
   };
 };
@@ -135,19 +138,20 @@ export const wrapMessage = (text: string, size: number) => {
   return lines;
 };
 
-/** The chart's size on screen: its scale (screen pixels per design unit, set
- *  by its height) and its width in design units (700, or more when the panel
- *  is wider than the design's). */
-export const chartSize = (box: { width: number; height: number }) => {
-  const scale = box.height
-    ? box.height / VIEW_BOX.height
-    : box.width / VIEW_BOX.width;
-  if (!scale) return { scale: 1, width: VIEW_BOX.width };
+/** The chart's size on screen: its scale (screen pixels per design unit) and
+ *  its width in design units (700, or more when the panel is wider than the
+ *  design's), given its height in design units. */
+export const chartSize = (
+  box: { width: number; height: number },
+  height = VIEW_BOX.height
+) => {
+  const scale = box.height ? box.height / height : box.width / VIEW_BOX.width;
+  if (!scale) return { scale: 1, width: VIEW_BOX.width, height };
   const width = box.width / scale;
   // The box is rounded to screen pixels, so within 1 is the design's width.
   return Math.abs(width - VIEW_BOX.width) < 1
-    ? { scale: box.width / VIEW_BOX.width, width: VIEW_BOX.width }
-    : { scale, width };
+    ? { scale: box.width / VIEW_BOX.width, width: VIEW_BOX.width, height }
+    : { scale, width, height };
 };
 
 /** The x position of a time, from the start of the day. */
@@ -158,11 +162,12 @@ export const timeToX = (time: number, dayStart: number) =>
  *  kept within the day. */
 export const clampOffset = (
   offset: number,
-  day: { start: number; end: number }
+  day: { start: number; end: number },
+  viewWidth = VIEW_WIDTH
 ) =>
   Math.min(
     Math.max(offset, 0),
-    Math.max(0, timeToX(day.end, day.start) - VIEW_WIDTH)
+    Math.max(0, timeToX(day.end, day.start) - viewWidth)
   );
 
 /** Where the window starts when a day opens: half an hour before the day's
@@ -185,9 +190,13 @@ export const startOffset = (
 };
 
 /** The times at the window's left and right edges. */
-export const visibleRange = (offset: number, dayStart: number) => ({
+export const visibleRange = (
+  offset: number,
+  dayStart: number,
+  viewWidth = VIEW_WIDTH
+) => ({
   from: dayStart + (offset / HOUR_WIDTH) * HOUR,
-  to: dayStart + ((offset + VIEW_WIDTH) / HOUR_WIDTH) * HOUR,
+  to: dayStart + ((offset + viewWidth) / HOUR_WIDTH) * HOUR,
 });
 
 /** Where the window goes when the newest reading changes from `before` to
@@ -197,11 +206,16 @@ export const followOffset = (
   day: { start: number; end: number },
   offset: number,
   before: number,
-  newest: number
+  newest: number,
+  viewWidth = VIEW_WIDTH
 ) => {
-  const { from, to } = visibleRange(offset, day.start);
+  const { from, to } = visibleRange(offset, day.start, viewWidth);
   if (before < from || before > to || newest <= to) return offset;
-  return clampOffset(timeToX(newest, day.start) + TICK_WIDTH - VIEW_WIDTH, day);
+  return clampOffset(
+    timeToX(newest, day.start) + TICK_WIDTH - viewWidth,
+    day,
+    viewWidth
+  );
 };
 
 /**
@@ -236,10 +250,12 @@ const PlotChart = (props: {
   unit?: string;
   offset: number;
   onOffsetChange: (offset: number) => void;
+  /** Told how much of the day the window shows, in the same units. */
+  onViewWidthChange?: (viewWidth: number) => void;
   /** Shown in the middle instead of the line, e.g. while loading. */
   message?: string;
 }) => {
-  const { day, readings, settings, offset, onOffsetChange } = props;
+  const { day, readings, settings, onOffsetChange, onViewWidthChange } = props;
   const svgRef = useRef<SVGSVGElement>(null);
   const drag = useRef<{ x: number; offset: number; scale: number } | null>(
     null
@@ -248,14 +264,24 @@ const PlotChart = (props: {
   // How big the chart is on screen, so it can fill its box and its text can
   // stay readable (see chartText). Measured before it's first shown, and
   // again on every resize.
-  const [{ scale, width }, setSize] = useState({
+  const [timeScale, setTimeScale] = useState(1);
+  const [{ scale, width, height }, setSize] = useState({
     scale: 1,
     width: VIEW_BOX.width,
+    height: VIEW_BOX.height,
   });
   useLayoutEffect(() => {
     const svg = svgRef.current;
     if (!svg) return;
-    const measure = () => setSize(chartSize(svg.getBoundingClientRect()));
+    const measure = () => {
+      const css = getComputedStyle(svg);
+      const setting = (name: string) =>
+        Number(css.getPropertyValue(name)) || undefined;
+      setSize(
+        chartSize(svg.getBoundingClientRect(), setting('--chart-height'))
+      );
+      setTimeScale(setting('--chart-time-scale') ?? 1);
+    };
     measure();
     if (typeof ResizeObserver === 'undefined') return;
     const observer = new ResizeObserver(measure);
@@ -263,19 +289,30 @@ const PlotChart = (props: {
     return () => observer.disconnect();
   }, []);
 
-  // The latest values, for the wheel listener below.
-  const latest = useRef({ offset, onOffsetChange, day, pixelsPerOffset: 1 });
-
-  const move = (to: number) => onOffsetChange(clampOffset(to, day));
-
-  /** The right edge of the plot, and how much wider than the design it is. */
+  const plotBottom = PLOT_BOTTOM + height - VIEW_BOX.height;
+  /** The right edge of the plot. */
   const plotRight = width - (VIEW_BOX.width - PLOT_LEFT - VIEW_WIDTH);
-  const stretch = (plotRight - PLOT_LEFT) / VIEW_WIDTH;
+  /** How much of the day the window shows, at most all of it. */
+  const viewWidth = Math.min(
+    (plotRight - PLOT_LEFT) / timeScale,
+    timeToX(day.end, day.start)
+  );
+  /** The plot's width per unit of `offset`. */
+  const stretch = (plotRight - PLOT_LEFT) / viewWidth;
+  const offset = clampOffset(props.offset, day, viewWidth);
+
+  useLayoutEffect(() => {
+    onViewWidthChange?.(viewWidth);
+  }, [viewWidth, onViewWidthChange]);
 
   /** Screen pixels per unit of `offset`. */
   const pixelsPerOffset = scale * stretch;
 
-  latest.current = { offset, onOffsetChange, day, pixelsPerOffset };
+  const move = (to: number) => onOffsetChange(clampOffset(to, day, viewWidth));
+
+  // The latest values, for the wheel listener below.
+  const latest = useRef({ offset, move, pixelsPerOffset });
+  latest.current = { offset, move, pixelsPerOffset };
 
   // Sideways scrolling (trackpads, shift + wheel) moves the window. Added by
   // hand because React's wheel listeners can't stop the page scrolling.
@@ -292,9 +329,7 @@ const PlotChart = (props: {
       if (!sideways) return;
       event.preventDefault();
       const at = latest.current;
-      at.onOffsetChange(
-        clampOffset(at.offset + sideways / at.pixelsPerOffset, at.day)
-      );
+      at.move(at.offset + sideways / at.pixelsPerOffset);
     };
     svg.addEventListener('wheel', onWheel, { passive: false });
     return () => svg.removeEventListener('wheel', onWheel);
@@ -335,7 +370,7 @@ const PlotChart = (props: {
 
   const { ymin, ymax } = settings;
   const y = (value: number) =>
-    PLOT_BOTTOM - ((value - ymin) / (ymax - ymin)) * (PLOT_BOTTOM - PLOT_TOP);
+    plotBottom - ((value - ymin) / (ymax - ymin)) * (plotBottom - PLOT_TOP);
   const x = (time: number) =>
     PLOT_LEFT + (timeToX(time, day.start) - offset) * stretch;
 
@@ -348,7 +383,12 @@ const PlotChart = (props: {
     if (x(time) >= PLOT_LEFT - 0.01) ticks.push(time);
   }
 
-  const text = chartText(scale, settings.grid, TICK_WIDTH * stretch);
+  const text = chartText(
+    scale,
+    settings.grid,
+    TICK_WIDTH * stretch,
+    plotBottom
+  );
   /** The line width and dots are in screen pixels, as the settings say. */
   const dotRadius = (settings.width + 1.5) / scale;
 
@@ -366,7 +406,7 @@ const PlotChart = (props: {
       return run.length === 1 ? `${line} h0` : line;
     })
     .join(' ');
-  const { from, to } = visibleRange(offset, day.start);
+  const { from, to } = visibleRange(offset, day.start, viewWidth);
   const at = (time: number) => {
     const { clock, period } = showTime(time);
     return `${clock} ${period}`;
@@ -376,7 +416,7 @@ const PlotChart = (props: {
     <svg
       ref={svgRef}
       className="plotChart"
-      viewBox={`${VIEW_BOX.x} ${VIEW_BOX.y} ${width} ${VIEW_BOX.height}`}
+      viewBox={`${VIEW_BOX.x} ${VIEW_BOX.y} ${width} ${height}`}
       role="img"
       aria-label={`Chart from ${at(from)} to ${at(
         to
@@ -396,7 +436,7 @@ const PlotChart = (props: {
             x={PLOT_LEFT}
             y={PLOT_TOP - dotRadius - 1}
             width={plotRight - PLOT_LEFT}
-            height={PLOT_BOTTOM - PLOT_TOP + 2 * (dotRadius + 1)}
+            height={plotBottom - PLOT_TOP + 2 * (dotRadius + 1)}
           />
         </clipPath>
       </defs>
@@ -453,6 +493,8 @@ const PlotChart = (props: {
         const midnight = time === day.start || time === day.end;
         const labelled =
           Math.round((time - day.start) / TICK) % text.timeEvery === 0;
+        // With the hours close together, only the labelled lines are drawn.
+        if (timeScale < 1 && !labelled && !midnight) return null;
         return (
           <g key={time}>
             <line
@@ -460,7 +502,7 @@ const PlotChart = (props: {
               x1={px}
               x2={px}
               y1={PLOT_TOP}
-              y2={PLOT_BOTTOM}
+              y2={plotBottom}
             />
             {labelled && (
               <text
@@ -509,7 +551,7 @@ const PlotChart = (props: {
         <text
           className="plotMessage"
           x={(PLOT_LEFT + plotRight) / 2}
-          y={(PLOT_TOP + PLOT_BOTTOM) / 2}
+          y={(PLOT_TOP + plotBottom) / 2}
           style={{ fontSize: text.message }}
         >
           {wrapMessage(props.message, text.message).map((line, i, lines) => (

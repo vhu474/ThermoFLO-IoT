@@ -408,12 +408,14 @@
 }
 
 /* ---------- Landscape screens ----------
-   (see src/components/PageTile/pageTile.css). The panel is wider than 700, so
-   its parts take the same share of the width as in the design. PlotChart.tsx
-   fits the chart to its box. */
+   (see src/components/PageTile/pageTile.css). The panel is wider than 700, and
+   the chart fills it. PlotChart.tsx fits the chart to its box. */
 
 @media (orientation: landscape) and (min-width: 857.02px) and (min-height: 652.02px) {
   .plotChartBox {
+    /* The hours half as far apart, so more of the day fits: over 13 hours on
+       a 16:9 screen. PlotChart.tsx reads this. */
+    --chart-time-scale: 0.5;
     width: 100%;
   }
 
@@ -434,7 +436,7 @@
     grid-template-columns: max(calc(136 * var(--u)), calc(136 / 300 * 100%)) 1fr;
   }
 
-  /* Eight whole rows, so none is cut in half at the bottom. */
+  /* Whole rows, so none is cut in half at the bottom. */
   .plotReadingList {
     max-height: calc(240 * var(--u));
   }
@@ -442,5 +444,59 @@
   .plotReading {
     height: calc(30 * var(--u));
     grid-template-columns: calc(111 / 300 * 100%) calc(133 / 300 * 100%);
+  }
+}
+
+/* Wide enough (4:3 and up) to put more side by side, so the chart can be much
+   taller as well: the day goes between its buttons, the settings into two
+   columns, and the list shows four rows before it scrolls. From the panel's
+   top: chart 70 to 630, day 626 to 651, settings and list 660 to 830. */
+
+@media (min-aspect-ratio: 4 / 3) and (min-width: 857.02px) and (min-height: 652.02px) {
+  .plotChartBox {
+    /* The height in design units, which PlotChart.tsx reads. */
+    --chart-height: 560;
+    height: calc(var(--chart-height) * var(--u));
+  }
+
+  .plotDaysAgo,
+  .plotDayButtons {
+    top: calc(626 * var(--u));
+  }
+
+  /* Room for "30 Days Ago, Wednesday" between them. */
+  .plotDayButtons {
+    gap: calc(300 * var(--u));
+  }
+
+  .plotSettings,
+  .plotReadings {
+    top: calc(660 * var(--u));
+  }
+
+  .plotSettings {
+    left: 3%;
+    width: 60%;
+  }
+
+  .plotReadings {
+    left: 65%;
+    width: 32%;
+  }
+
+  .plotRows {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: repeat(3, calc(30 * var(--u))) auto;
+    grid-auto-flow: column;
+  }
+
+  .plotNote {
+    grid-row: 4;
+    grid-column: 1 / -1;
+  }
+
+  .plotReadingList {
+    max-height: calc(120 * var(--u));
   }
 }

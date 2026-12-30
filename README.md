@@ -130,8 +130,9 @@ Drawn with a custom SVG layer rather than a charting library. It supports:
 **Desktop and phone layouts**
 
 - **Desktop (landscape):** every page's tile fills the window. Its left and right margins are
-  8% of the window's height, twice the 4% above and below. The columns and the chart widen;
-  text, buttons and heights keep the size they have in the design's 1000 × 1000 tile,
+  8% of the window's height, twice the 4% above and below. The chart shows more of
+  the day (over 13 hours at 16:9) and, from 4:3 up, more height. The tab columns, text and buttons keep the size they
+  have in the design's 1000 × 1000 tile,
   with no text under 11 px.
 - **Phone:** phones, small windows and zoomed-in pages switch to a single scrolling column
   sized in `rem`, so text follows browser zoom and the reader's font-size setting. The phone

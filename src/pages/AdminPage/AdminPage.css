@@ -274,12 +274,13 @@
 }
 
 /* ---------- Landscape screens ----------
-   (see src/components/PageTile/pageTile.css). The panel is wider than 700, so
-   its parts take the same share of the width as in the design. */
+   (see src/components/PageTile/pageTile.css). The tabs keep their width and
+   the editor gets the extra space. */
 
 @media (orientation: landscape) and (min-width: 857.02px) and (min-height: 652.02px) {
-  .adminPanel {
-    grid-template-columns: 150fr 550fr;
+  /* Users are 30 wider, so "@thermoflo.co.nz" fits on one line. */
+  .adminTile {
+    grid-template-columns: calc(180 * var(--u)) calc(150 * var(--u)) 1fr;
   }
 
   .adminPanel > * {
@@ -292,21 +293,11 @@
   }
 
   .fieldForm {
-    padding: 0 calc(40 * var(--u)) 0 calc(60 / 550 * 100%);
+    padding-right: calc(40 * var(--u));
   }
 
   /* Wide values, so a field's URI usually fits on one line. */
   .fieldRow {
-    grid-template-columns: minmax(calc(105 * var(--u)), 1fr) minmax(0, 3fr);
-  }
-
-  /* Level with the values: the form's left padding, the label column (a
-     quarter of the form, less the gap) and the gap. */
-  .editorNotice {
-    padding-left: calc(
-      60 / 550 * 100% +
-        max(105 * var(--u), (490 / 550 * 100% - 50 * var(--u)) / 4) + 10 *
-        var(--u)
-    );
+    grid-template-columns: calc(140 * var(--u)) minmax(0, 1fr);
   }
 }

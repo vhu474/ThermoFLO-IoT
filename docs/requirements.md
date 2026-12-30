@@ -89,9 +89,9 @@ Enforced by `storage.rules`, on Google's servers:
 
 ## 6. User interface
 
-All pages are designed as a 1000 × 1000 tile. On landscape screens the tile and what's in it
-widen to fill the window, with left and right margins twice the height of the margins above
-and below; text keeps its size. The signed-in pages have a header showing the user's photo,
+All pages are designed as a 1000 × 1000 tile. On landscape screens the tile fills the
+window, with left and right margins twice the height of the margins above
+and below; the tab columns and text keep their size, and the chart gets the rest. The signed-in pages have a header showing the user's photo,
 role and name, and SIGN OUT. On phones and small or zoomed windows (below
 857 × 652, where the tile's text would fall under about 11 px) the pages become one
 scrolling column instead, with text that follows browser zoom; the login page stacks the
@@ -104,10 +104,12 @@ customers to the client page.
 - **Field tabs:** one tab per field of the selected device.
 - **Chart:** one live graph per field tab, for one day (the plot date, today by default) in
   the browser's time zone; measurements from other days are dropped. 200 px per hour, so the
-  600 px chart shows 3 hours (the same 3 hours, wider, on landscape screens), with a line every half hour. Drag (mouse or touch), scroll
+  600 px chart shows 3 hours, with a line every half hour. Drag (mouse or touch), scroll
   sideways or use the arrow keys to move along the day. Horizontal lines are evenly spaced
   from Y min to Y max (default 5 lines from 0 to 100: 0, 25, 50, 75, 100). The line breaks
   where measurements are missing, rather than bridging the gap.
+  On landscape screens it's 100 px per hour and as many hours as fit: over 13 at 16:9. The
+  chart opens half an hour before the day's first measurement.
 - **Day buttons:** the day before and after (not past today), with "Today", "1 Day Ago", …
 - **Plot Settings:** plot date, line width, line colour, Y scale min/max, Y grid lines, all
   saved in the URL:
