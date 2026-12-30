@@ -406,3 +406,35 @@
     justify-content: center;
   }
 }
+
+/* ---------- Landscape screens ----------
+   (see src/components/PageTile/pageTile.css). The panel is wider than 700, so
+   its parts take the same share of the width as in the design. PlotChart.tsx
+   fits the chart to its box. */
+
+@media (orientation: landscape) and (min-width: 857.02px) and (min-height: 652.02px) {
+  .plotChartBox {
+    width: 100%;
+  }
+
+  .plotSettings,
+  .plotReadings {
+    width: calc(300 / 700 * 100%);
+  }
+
+  .plotSettings {
+    left: calc(50 / 700 * 100%);
+  }
+
+  .plotReadings {
+    left: calc(350 / 700 * 100%);
+  }
+
+  .plotRow {
+    grid-template-columns: max(calc(136 * var(--u)), calc(136 / 300 * 100%)) 1fr;
+  }
+
+  .plotReading {
+    grid-template-columns: calc(111 / 300 * 100%) calc(133 / 300 * 100%);
+  }
+}

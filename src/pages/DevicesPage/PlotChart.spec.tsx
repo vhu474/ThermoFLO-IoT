@@ -2,6 +2,7 @@ import { render } from '@testing-library/react';
 import PlotChart, {
   MIN_GAP,
   MIN_TEXT_PX,
+  chartSize,
   chartText,
   splitAtGaps,
   wrapMessage,
@@ -81,6 +82,28 @@ describe('chartText', () => {
   });
 });
 
+describe('chartSize', () => {
+  it('is the design’s 700 wide at its own proportions', () => {
+    expect(chartSize({ width: 350, height: 185 })).toEqual({
+      scale: 0.5,
+      width: 700,
+    });
+    // Rounded to screen pixels, and not laid out yet.
+    expect(chartSize({ width: 350, height: 185.2 }).width).toBe(700);
+    expect(chartSize({ width: 0, height: 0 })).toEqual({
+      scale: 1,
+      width: 700,
+    });
+  });
+
+  it('gets wider in a wider box, at the scale of its height', () => {
+    expect(chartSize({ width: 1200, height: 370 })).toEqual({
+      scale: 1,
+      width: 1200,
+    });
+  });
+});
+
 describe('wrapMessage', () => {
   it('keeps a short message on one line', () => {
     expect(wrapMessage('Loading readings…', 18)).toEqual(['Loading readings…']);
@@ -103,9 +126,10 @@ describe('PlotChart at different sizes', () => {
   ];
 
   /** Renders the chart as if drawn `width` CSS pixels wide (700 = full). */
-  const renderAt = (width: number) => {
+  const renderAt = (width: number, height?: number) => {
     vi.spyOn(SVGElement.prototype, 'getBoundingClientRect').mockReturnValue({
       width,
+      height,
     } as DOMRect);
     return render(
       <PlotChart
@@ -135,6 +159,20 @@ describe('PlotChart at different sizes', () => {
     expect(timeLabels(container)).toHaveLength(7);
     const label = container.querySelector('text.plotAxisLabel');
     expect(parseFloat((label as SVGElement).style.fontSize)).toBe(14);
+  });
+
+  it('spreads the same 3 hours over a wider box', () => {
+    const { container } = renderAt(1300, 370);
+    expect(timeLabels(container)).toHaveLength(7);
+    expect(container.querySelector('svg')?.getAttribute('viewBox')).toBe(
+      '0 70 1300 370'
+    );
+    // The plot runs from 52 to 1252, so half an hour is 200 and the
+    // readings at 12:30 and 1:00 are at 252 and 452.
+    const dots = Array.from(container.querySelectorAll('circle'));
+    expect(dots.map((dot) => Number(dot.getAttribute('cx')))).toEqual([
+      252, 452,
+    ]);
   });
 
   it('keeps text readable on a phone-sized chart', () => {

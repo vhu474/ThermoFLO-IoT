@@ -3,16 +3,13 @@
 
    Every size is a multiple of --u, one Figma pixel scaled to the screen, so
    the layout keeps the design's proportions at any size:
-   - Landscape screens: the tile is as big as fits in the window, up to 70%
-     of its width and 92% of its height.
+   - Landscape screens: the tile spreads across the window (see the end).
    - Phones, portrait screens and small or zoomed windows: the two halves
      stack into one column across the screen, and the page scrolls.
 
    Content is centred inside each card with flexbox, and spacing comes from
    `gap` rather than margins/padding where possible. */
 
-/* The 1000 x 1000 tile is as big as fits in the window, up to 70% of its
-   width and 92% of its height (leaving 4% above and below). */
 .loginTile {
   --u: min(70vw / 1000, 92vh / 1000);
   /* See-through #222 side by side, solid #222 stacked (see below). */
@@ -461,5 +458,53 @@
   /* Sits below the form, so it adds to the card's height instead. */
   .loginTile .loginMessage {
     position: static;
+  }
+}
+
+/* ---------- Landscape screens ----------
+   As on the signed-in pages (see src/components/PageTile/pageTile.css): 4% of
+   the window's height above and below the tile, and twice that on its left
+   and right. What's inside takes the same share of the width as in the
+   design. */
+
+@media (orientation: landscape) and (min-width: 857.02px) and (min-height: 652.02px) {
+  .loginTile {
+    --u: calc(92vh / 1000);
+    width: calc(100vw - 16vh);
+  }
+
+  .loginForm {
+    width: 80%;
+  }
+
+  .preview {
+    width: 77%;
+  }
+
+  .statsGrid {
+    flex: 430;
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .previewRight {
+    flex: 300;
+    min-width: 0;
+  }
+
+  .statCard,
+  .conditionBar,
+  .previewChart {
+    width: 100%;
+  }
+
+  /* The pictures stretch (their SVGs say preserveAspectRatio="none"). The
+     background squares off the chart's own corners, so they stay round. */
+  .conditionLine {
+    width: calc(200 / 300 * 100%);
+  }
+
+  .previewChart {
+    background-color: #000000;
+    border-radius: calc(10 * var(--u));
   }
 }

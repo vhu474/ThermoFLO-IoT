@@ -272,3 +272,32 @@
     margin: calc(24 * var(--u)) 0;
   }
 }
+
+/* ---------- Landscape screens ----------
+   (see src/components/PageTile/pageTile.css). The panel is wider than 700, so
+   its parts take the same share of the width as in the design. */
+
+@media (orientation: landscape) and (min-width: 857.02px) and (min-height: 652.02px) {
+  .adminPanel {
+    grid-template-columns: 150fr 550fr;
+  }
+
+  .adminPanel > * {
+    min-width: 0;
+  }
+
+  .fieldForm {
+    padding: 0 calc(60 / 550 * 100%);
+  }
+
+  .fieldRow {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  }
+
+  /* Level with the values: a third of the form, after the gap. */
+  .editorNotice {
+    padding-left: calc(
+      60 / 550 * 100% + (430 / 550 * 100% - 10 * var(--u)) / 3 + 10 * var(--u)
+    );
+  }
+}
