@@ -2,6 +2,7 @@ import { render } from '@testing-library/react';
 import PlotChart, {
   MIN_GAP,
   MIN_TEXT_PX,
+  chartSize,
   chartText,
   splitAtGaps,
   wrapMessage,
@@ -81,6 +82,57 @@ describe('chartText', () => {
   });
 });
 
+it('marks only the newest reading when dots would crowd each other', () => {
+  const start = new Date(2026, 10, 30).getTime();
+  const { container } = render(
+    <PlotChart
+      day={{ start, end: start + 24 * 60 * MINUTE }}
+      readings={at(...Array(301).keys()).map((r) => ({
+        ...r,
+        time: start + r.time,
+      }))}
+      settings={DEFAULT_SETTINGS}
+      offset={0}
+      onOffsetChange={() => undefined}
+    />
+  );
+  const dots = container.querySelectorAll('circle');
+  expect(dots).toHaveLength(1);
+  // 5 hours in, at 200 an hour from 52.
+  expect(Number(dots[0].getAttribute('cx'))).toBe(1052);
+});
+
+describe('chartSize', () => {
+  it('is the design’s 700 wide at its own proportions', () => {
+    expect(chartSize({ width: 350, height: 185 })).toEqual({
+      scale: 0.5,
+      width: 700,
+      height: 370,
+    });
+    // Rounded to screen pixels, and not laid out yet.
+    expect(chartSize({ width: 350, height: 185.2 }).width).toBe(700);
+    expect(chartSize({ width: 0, height: 0 })).toEqual({
+      scale: 1,
+      width: 700,
+      height: 370,
+    });
+  });
+
+  it('gets wider in a wider box, at the scale of its height', () => {
+    expect(chartSize({ width: 1200, height: 370 })).toEqual({
+      scale: 1,
+      width: 1200,
+      height: 370,
+    });
+    // Twice as tall by design, so still at full scale.
+    expect(chartSize({ width: 1200, height: 740 }, 740)).toEqual({
+      scale: 1,
+      width: 1200,
+      height: 740,
+    });
+  });
+});
+
 describe('wrapMessage', () => {
   it('keeps a short message on one line', () => {
     expect(wrapMessage('Loading readings…', 18)).toEqual(['Loading readings…']);
@@ -103,9 +155,10 @@ describe('PlotChart at different sizes', () => {
   ];
 
   /** Renders the chart as if drawn `width` CSS pixels wide (700 = full). */
-  const renderAt = (width: number) => {
+  const renderAt = (width: number, height?: number) => {
     vi.spyOn(SVGElement.prototype, 'getBoundingClientRect').mockReturnValue({
       width,
+      height,
     } as DOMRect);
     return render(
       <PlotChart
@@ -135,6 +188,32 @@ describe('PlotChart at different sizes', () => {
     expect(timeLabels(container)).toHaveLength(7);
     const label = container.querySelector('text.plotAxisLabel');
     expect(parseFloat((label as SVGElement).style.fontSize)).toBe(14);
+  });
+
+  it('shows more of the day when the page asks for closer hours', () => {
+    vi.spyOn(window, 'getComputedStyle').mockReturnValue({
+      getPropertyValue: (name: string) =>
+        name === '--chart-time-scale' ? ' 0.5' : '',
+    } as CSSStyleDeclaration);
+    const { container } = renderAt(1300, 370);
+    // The plot is 1200 wide at 100 an hour, labelled every hour.
+    expect(container.querySelector('svg')?.getAttribute('aria-label')).toMatch(
+      /^Chart from 12:00 AM to 12:00 PM\./
+    );
+    expect(timeLabels(container)).toHaveLength(13);
+  });
+
+  it('shows more of the day in a wider box', () => {
+    const { container } = renderAt(1300, 370);
+    // The plot runs from 52 to 1252: 6 hours, a label every half hour.
+    expect(timeLabels(container)).toHaveLength(13);
+    expect(container.querySelector('svg')?.getAttribute('viewBox')).toBe(
+      '0 70 1300 370'
+    );
+    const dots = Array.from(container.querySelectorAll('circle'));
+    expect(dots.map((dot) => Number(dot.getAttribute('cx')))).toEqual([
+      152, 252,
+    ]);
   });
 
   it('keeps text readable on a phone-sized chart', () => {

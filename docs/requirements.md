@@ -89,8 +89,10 @@ Enforced by `storage.rules`, on Google's servers:
 
 ## 6. User interface
 
-All signed-in pages are a 1000 × 1000 tile (the standard page width) with a header showing
-the user's photo, role and name, and SIGN OUT. On phones and small or zoomed windows (below
+All pages are designed as a 1000 × 1000 tile. On landscape screens the tile fills the
+window, with left and right margins twice the height of the margins above
+and below; the tab columns fit their names, text keeps its size, and the chart gets the rest. The signed-in pages have a header showing the user's photo,
+role and name, and SIGN OUT. On phones and small or zoomed windows (below
 857 × 652, where the tile's text would fall under about 11 px) the pages become one
 scrolling column instead, with text that follows browser zoom; the login page stacks the
 same way, and on any portrait screen. After sign-in, staff go to the admin page and
@@ -106,6 +108,8 @@ customers to the client page.
   sideways or use the arrow keys to move along the day. Horizontal lines are evenly spaced
   from Y min to Y max (default 5 lines from 0 to 100: 0, 25, 50, 75, 100). The line breaks
   where measurements are missing, rather than bridging the gap.
+  On landscape screens it's 100 px per hour and as many hours as fit: over 13 at 16:9. The
+  chart opens half an hour before the day's first measurement.
 - **Day buttons:** the day before and after (not past today), with "Today", "1 Day Ago", …
 - **Plot Settings:** plot date, line width, line colour, Y scale min/max, Y grid lines, all
   saved in the URL:

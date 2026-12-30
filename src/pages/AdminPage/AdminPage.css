@@ -272,3 +272,43 @@
     margin: calc(24 * var(--u)) 0;
   }
 }
+
+/* ---------- Landscape screens ----------
+   (see src/components/PageTile/pageTile.css). The tabs keep their width and
+   the editor gets the rest. */
+
+@media (orientation: landscape) and (min-width: 857.02px) and (min-height: 652.02px) {
+  /* Users are 30 wider, so "@thermoflo.co.nz" fits on one line. */
+  .adminTile {
+    grid-template-columns: calc(180 * var(--u)) calc(150 * var(--u)) 1fr;
+  }
+
+  .fieldEditor {
+    min-width: 0;
+  }
+
+  /* Delete Device ends level with SIGN OUT above it. */
+  .deviceInfo {
+    padding-right: calc(40 * var(--u));
+  }
+
+  .fieldForm {
+    padding-right: calc(40 * var(--u));
+  }
+
+  /* Wide values, so a field's URI usually fits on one line. */
+  .fieldRow {
+    grid-template-columns: calc(140 * var(--u)) minmax(0, 1fr);
+  }
+}
+
+/* The tabs fit their names (--tab-column in pageTile.css). */
+@media (min-aspect-ratio: 3 / 2) and (min-width: 857.02px) and (min-height: 652.02px) {
+  .adminTile {
+    grid-template-columns: var(--tab-column) var(--tab-column) 1fr;
+  }
+
+  .adminPanel {
+    grid-template-columns: var(--tab-column) 1fr;
+  }
+}

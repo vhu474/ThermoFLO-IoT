@@ -6,7 +6,7 @@
 
 import { KeyboardEvent, memo, useEffect, useState } from 'react';
 import type { Device, DeviceField } from '../../storage/devices';
-import PlotChart, { followOffset, startOffset } from './PlotChart';
+import PlotChart, { VIEW_WIDTH, followOffset, startOffset } from './PlotChart';
 import { useReadings } from './useReadings';
 import {
   LABELS,
@@ -81,6 +81,7 @@ const FieldPlot = (props: {
   // arrive (or the date changes), then left where the customer drags it,
   // except to keep up with new readings (below).
   const [offset, setOffset] = useState(0);
+  const [viewWidth, setViewWidth] = useState(VIEW_WIDTH);
   const [placedFor, setPlacedFor] = useState<string | null>(null);
   const placeKey = `${day.start}:${state.kind}:${readings.length > 0}`;
   if (state.kind !== 'loading' && placedFor !== placeKey) {
@@ -96,7 +97,7 @@ const FieldPlot = (props: {
   if (seen.day !== day.start || seen.newest !== newest) {
     setSeen({ day: day.start, newest });
     if (seen.day === day.start && seen.newest !== null && newest !== null) {
-      setOffset(followOffset(day, offset, seen.newest, newest));
+      setOffset(followOffset(day, offset, seen.newest, newest, viewWidth));
     }
   }
 
@@ -135,6 +136,7 @@ const FieldPlot = (props: {
           unit={field.unit}
           offset={offset}
           onOffsetChange={setOffset}
+          onViewWidthChange={setViewWidth}
           message={message}
         />
       </div>
