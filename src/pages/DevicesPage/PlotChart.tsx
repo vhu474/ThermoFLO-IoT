@@ -167,6 +167,20 @@ export const visibleRange = (offset: number, dayStart: number) => ({
   to: dayStart + ((offset + VIEW_WIDTH) / HOUR_WIDTH) * HOUR,
 });
 
+/** Where the window goes when the newest reading changes from `before` to
+ *  `newest`: along with it, leaving half an hour of room on the right, if
+ *  `before` was in view and `newest` isn't. Otherwise it stays put. */
+export const followOffset = (
+  day: { start: number; end: number },
+  offset: number,
+  before: number,
+  newest: number
+) => {
+  const { from, to } = visibleRange(offset, day.start);
+  if (before < from || before > to || newest <= to) return offset;
+  return clampOffset(timeToX(newest, day.start) + TICK_WIDTH - VIEW_WIDTH, day);
+};
+
 /**
  * The readings in runs with no gaps, so the line breaks where a device was
  * offline instead of drawing a straight line across time with no data. A

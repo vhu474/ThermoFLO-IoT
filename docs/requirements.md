@@ -81,7 +81,11 @@ Enforced by `storage.rules`, on Google's servers:
   `{node}` and `{field}` come from the field URL). A local day spans up to two UTC days, so
   both are fetched and trimmed to the day.
 - Raw measurements only (not IoT GURU's averaged chart data).
-- "Live" = today's measurements are refreshed every 60 s. Past days aren't refreshed.
+- "Live" = while today is open and on screen, the current UTC day is fetched again 5 s after
+  each answer, and new measurements are added to the chart and the list. After failures the
+  wait doubles, up to 60 s. Past days aren't refreshed, nor is a hidden page.
+- When a new measurement passes the chart's right edge, the chart moves along with it, unless
+  the customer has moved to an earlier part of the day.
 
 ## 6. User interface
 

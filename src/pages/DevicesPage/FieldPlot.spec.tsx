@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import type { Device } from '../../storage/devices';
 import FieldPlot from './FieldPlot';
-import { clampOffset, startOffset } from './PlotChart';
+import { clampOffset, followOffset, startOffset } from './PlotChart';
 
 const mocks = vi.hoisted(() => ({ loadReadings: vi.fn() }));
 
@@ -211,6 +211,16 @@ describe('the window', () => {
 
   it('starts at midnight on a past day without readings', () => {
     expect(startOffset(day, [], at(12, 0, 31))).toBe(0);
+  });
+
+  it('follows a new reading past its right edge, if it was in view', () => {
+    // The window 9:30 AM to 12:30 PM.
+    expect(followOffset(day, 1900, at(12, 29), at(12, 31))).toBeCloseTo(
+      2003.33
+    );
+    // Still in view, or looking at earlier in the day: stays put.
+    expect(followOffset(day, 1900, at(12, 20), at(12, 25))).toBe(1900);
+    expect(followOffset(day, 1000, at(12, 29), at(12, 31))).toBe(1000);
   });
 
   it('stays within the day', () => {

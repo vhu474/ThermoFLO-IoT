@@ -1,11 +1,12 @@
 // The client page's main panel for one field: the title, the chart, the Plot Settings (kept in the URL,
 // see plotSettings.ts) and the Plot Chart list of the plot date's readings.
 // The plot date's readings are fetched from IoT GURU when it opens, and
-// every minute while it's today.
+// every few seconds while it's today, so new values appear in the chart and
+// the list by themselves.
 
-import { KeyboardEvent, useEffect, useState } from 'react';
+import { KeyboardEvent, memo, useEffect, useState } from 'react';
 import type { Device, DeviceField } from '../../storage/devices';
-import PlotChart, { startOffset } from './PlotChart';
+import PlotChart, { followOffset, startOffset } from './PlotChart';
 import { useReadings } from './useReadings';
 import {
   LABELS,
@@ -38,6 +39,26 @@ const DayArrow = () => (
   </svg>
 );
 
+/** One line of the Plot Chart list. Memoised, because a day can have thousands
+ *  of readings and only the new ones need drawing when they arrive. */
+const ReadingRow = memo(
+  (props: { time: number; value: number; unit?: string }) => {
+    const { clock, period } = showTime(props.time);
+    return (
+      <li className="plotReading">
+        <span>
+          {clock}
+          <small>{period}</small>
+        </span>
+        <span>
+          {Math.round(props.value * 100) / 100}
+          {props.unit && <small>{props.unit}</small>}
+        </span>
+      </li>
+    );
+  }
+);
+
 const settingRows: SettingKey[] = ['width', 'color', 'ymin', 'ymax', 'grid'];
 
 const FieldPlot = (props: {
@@ -57,13 +78,26 @@ const FieldPlot = (props: {
   const readings = state.kind === 'ready' ? state.readings : [];
 
   // Where the window is along the day. Set when the day's first readings
-  // arrive (or the date changes), then left where the customer drags it.
+  // arrive (or the date changes), then left where the customer drags it,
+  // except to keep up with new readings (below).
   const [offset, setOffset] = useState(0);
   const [placedFor, setPlacedFor] = useState<string | null>(null);
-  const placeKey = `${day.start}:${state.kind}`;
+  const placeKey = `${day.start}:${state.kind}:${readings.length > 0}`;
   if (state.kind !== 'loading' && placedFor !== placeKey) {
     setPlacedFor(placeKey);
     setOffset(startOffset(day, readings, now()));
+  }
+
+  // When a new reading lands past the window's right edge, the window moves
+  // along with it, but only if the reading before it was in view: someone
+  // looking at earlier in the day isn't interrupted.
+  const newest = readings.length ? readings[readings.length - 1].time : null;
+  const [seen, setSeen] = useState({ day: day.start, newest });
+  if (seen.day !== day.start || seen.newest !== newest) {
+    setSeen({ day: day.start, newest });
+    if (seen.day === day.start && seen.newest !== null && newest !== null) {
+      setOffset(followOffset(day, offset, seen.newest, newest));
+    }
   }
 
   // The Plot Chart list has the whole day, newest first, wherever the
@@ -168,21 +202,14 @@ const FieldPlot = (props: {
       <section className="plotReadings" aria-label="Plot chart">
         <h2 className="plotHeading">Plot Chart</h2>
         <ol className="plotReadingList">
-          {newestFirst.map((reading) => {
-            const { clock, period } = showTime(reading.time);
-            return (
-              <li key={reading.time} className="plotReading">
-                <span>
-                  {clock}
-                  <small>{period}</small>
-                </span>
-                <span>
-                  {Math.round(reading.value * 100) / 100}
-                  {field.unit && <small>{field.unit}</small>}
-                </span>
-              </li>
-            );
-          })}
+          {newestFirst.map(({ time, value }) => (
+            <ReadingRow
+              key={time}
+              time={time}
+              value={value}
+              unit={field.unit}
+            />
+          ))}
         </ol>
       </section>
     </div>
