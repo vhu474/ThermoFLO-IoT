@@ -434,7 +434,13 @@
     grid-template-columns: max(calc(136 * var(--u)), calc(136 / 300 * 100%)) 1fr;
   }
 
+  /* Eight whole rows, so none is cut in half at the bottom. */
+  .plotReadingList {
+    max-height: calc(240 * var(--u));
+  }
+
   .plotReading {
+    height: calc(30 * var(--u));
     grid-template-columns: calc(111 / 300 * 100%) calc(133 / 300 * 100%);
   }
 }

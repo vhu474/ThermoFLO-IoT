@@ -477,8 +477,9 @@
     width: 80%;
   }
 
+  /* 5% in on each side, so it ends level with the form above. */
   .preview {
-    width: 77%;
+    width: 90%;
   }
 
   .statsGrid {
